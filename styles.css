@@ -1,0 +1,169 @@
+/* Longtail — Apple-style UI. System font, soft cards, light/dark aware. */
+:root {
+  --bg: #f5f5f7;
+  --card: #ffffff;
+  --text: #1d1d1f;
+  --secondary: #6e6e73;
+  --border: #d2d2d7;
+  --accent: #0071e3;
+  --accent-hover: #0077ed;
+  --up: #248a3d;
+  --down: #d70015;
+  --warn-bg: #fff8e6;
+  --warn-text: #7a5b00;
+  --error-bg: #fdecea;
+  --error-text: #a11a1a;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 4px 16px rgba(0, 0, 0, 0.04);
+  --radius: 18px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --card: #1c1c1e;
+    --text: #f5f5f7;
+    --secondary: #98989d;
+    --border: #38383a;
+    --accent: #0a84ff;
+    --accent-hover: #409cff;
+    --up: #30d158;
+    --down: #ff453a;
+    --warn-bg: #2e2600;
+    --warn-text: #ffd60a;
+    --error-bg: #3a0d0d;
+    --error-text: #ff9f9f;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.3);
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.page { max-width: 960px; margin: 0 auto; padding: 40px 20px 64px; }
+
+header { margin-bottom: 24px; }
+h1 { font-size: 34px; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 8px; font-weight: 700; }
+.subtitle { color: var(--secondary); font-size: 17px; margin: 0; max-width: 640px; }
+.eyebrow { color: var(--accent); font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 8px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.wallet-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.wallet-row input {
+  flex: 1 1 320px;
+  font: inherit;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 14px;
+}
+.wallet-row input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.btn {
+  font: inherit;
+  font-weight: 600;
+  border: none;
+  border-radius: 999px;
+  padding: 12px 20px;
+  cursor: pointer;
+  background: var(--accent);
+  color: #fff;
+}
+.btn:hover:not(:disabled) { background: var(--accent-hover); }
+.btn:disabled { opacity: 0.6; cursor: default; }
+.btn.secondary { background: transparent; color: var(--accent); border: 1px solid var(--border); }
+.btn.secondary:hover:not(:disabled) { background: var(--bg); }
+
+.note { color: var(--secondary); font-size: 13px; margin: 12px 0 0; }
+
+.status { font-size: 14px; color: var(--secondary); min-height: 1.5em; margin: 0 0 16px; }
+.status.warn { background: var(--warn-bg); color: var(--warn-text); border-radius: 10px; padding: 10px 12px; }
+.status.error { background: var(--error-bg); color: var(--error-text); border-radius: 10px; padding: 10px 12px; }
+
+.summary { font-size: 17px; margin: 0 0 16px; }
+.summary-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+@media (max-width: 720px) { .summary-cards { grid-template-columns: repeat(2, 1fr); } }
+.stat { margin: 0; padding: 16px; }
+.stat-label { color: var(--secondary); font-size: 13px; font-weight: 600; }
+.stat-value { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; margin-top: 4px; word-break: break-word; }
+.stat-sub { color: var(--secondary); font-size: 13px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+.tabs {
+  display: inline-flex;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px;
+  margin-bottom: 16px;
+}
+.tabs button {
+  font: inherit;
+  font-weight: 600;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  border-radius: 999px;
+  padding: 8px 18px;
+  cursor: pointer;
+}
+.tabs button.active { background: var(--accent); color: #fff; }
+
+h2 { font-size: 20px; margin: 4px 0 12px; letter-spacing: -0.01em; }
+h3 { font-size: 15px; margin: 20px 0 8px; color: var(--secondary); font-weight: 600; }
+.discover-section h3:first-child { margin-top: 0; }
+
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 12px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+th { color: var(--secondary); font-size: 13px; font-weight: 600; }
+tr:last-child td { border-bottom: none; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+td.strong { font-weight: 700; }
+.muted { color: var(--secondary); }
+.up { color: var(--up); }
+.down { color: var(--down); }
+
+.token-cell { display: flex; align-items: center; gap: 10px; }
+.token-icon { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; }
+.token-icon.fallback {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--bg); color: var(--secondary); font-weight: 700; font-size: 15px;
+}
+.token-name { font-weight: 600; }
+.token-mint { color: var(--secondary); font-size: 12px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+.empty { color: var(--secondary); padding: 24px 4px; text-align: center; }
+.loading { color: var(--secondary); padding: 12px 4px; list-style: none; }
+
+.discover-list { list-style: none; margin: 0; padding: 0; }
+.discover-row { border-bottom: 1px solid var(--border); }
+.discover-row:last-child { border-bottom: none; }
+.discover-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 4px; color: inherit; text-decoration: none;
+}
+.discover-link:hover .token-name { color: var(--accent); }
+.discover-figures { display: flex; gap: 16px; align-items: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+footer { color: var(--secondary); font-size: 13px; margin-top: 24px; }
+footer a { color: var(--accent); text-decoration: none; }
+footer a:hover { text-decoration: underline; }

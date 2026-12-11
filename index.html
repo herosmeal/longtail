@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Longtail — Solana Wallet Companion</title>
+<meta name="description" content="Paste any Solana wallet address and see what it holds, priced live with CoinGecko long-tail token data. Read-only — no private keys, ever.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="page">
+  <header>
+    <p class="eyebrow">Long Tail Hackathon · Consumer Apps</p>
+    <h1>Longtail</h1>
+    <p class="subtitle">A wallet companion for Solana. Paste any wallet address and see what it holds, priced live with CoinGecko long-tail token data — in plain language, no jargon.</p>
+  </header>
+
+  <section class="card" aria-label="Wallet lookup">
+    <div class="wallet-row">
+      <input id="address-input" type="text" inputmode="text" autocomplete="off" spellcheck="false"
+        placeholder="Solana wallet address…" aria-label="Solana wallet address">
+      <button id="load-btn" class="btn" type="button">Load wallet</button>
+      <button id="my-wallet-btn" class="btn secondary" type="button">Use my wallet</button>
+    </div>
+    <p class="note">Read-only. We only read public on-chain balances for the address you paste. We never ask for your private key or seed phrase.</p>
+  </section>
+
+  <p id="status" class="status" role="status"></p>
+
+  <div class="tabs" role="tablist" aria-label="Views">
+    <button id="tab-holdings" class="active" type="button" role="tab" aria-selected="true">Holdings</button>
+    <button id="tab-discover" type="button" role="tab" aria-selected="false">Discover</button>
+  </div>
+
+  <section id="holdings-section" aria-label="Holdings">
+    <p id="summary" class="summary"></p>
+    <div id="summary-cards" class="summary-cards"></div>
+    <div class="card">
+      <h2>Holdings</h2>
+      <table>
+        <thead>
+          <tr><th>Token</th><th class="num">Balance</th><th class="num">Price</th><th class="num">24h</th><th class="num">Value</th></tr>
+        </thead>
+        <tbody id="holdings-body"></tbody>
+      </table>
+      <p id="holdings-empty" class="empty" hidden></p>
+    </div>
+  </section>
+
+  <section id="discover-section" class="discover-section" aria-label="Discover" hidden>
+    <div class="card">
+      <h3>Trending now</h3>
+      <ul id="trending-list" class="discover-list"></ul>
+      <h3>Small-cap Solana tokens — the long tail</h3>
+      <ul id="smallcap-list" class="discover-list"></ul>
+      <p class="note">Smallest Solana-ecosystem tokens by fully diluted valuation (FDV), smallest first. Prices are live CoinGecko data, not recommendations.</p>
+    </div>
+  </section>
+
+  <footer>
+    Market data by <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> ·
+    Balances from Solana mainnet · Built for the Long Tail hackathon (CoinGecko API × Superteam).
+  </footer>
+</main>
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

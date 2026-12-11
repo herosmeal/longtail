@@ -1,0 +1,5 @@
+# Secrets — never commit a real CoinGecko API key.
+.env
+# OS / editor noise
+.DS_Store
+Thumbs.db
