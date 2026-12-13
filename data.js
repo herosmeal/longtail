@@ -206,21 +206,33 @@ export function chunk(arr, size) {
 // mode prices one mint per call. With an API key it batches (50/call).
 // Returns: mint -> { usd, usd_24h_change, usd_market_cap }. Unlisted mints
 // are simply absent from the result — the caller must not invent a price.
+// Fault-tolerant: one failed call never discards prices already collected.
+// On a rate limit the keyless budget is spent, so pricing stops and the
+// partial result is returned flagged (__partial / __error) for the caller;
+// on any other error that chunk is skipped and pricing continues. Callers
+// should pass mints largest-balance-first so the budget is spent on the
+// holdings that matter most.
 export async function priceTokens(mints, { apiKey = "" } = {}) {
   const unique = [...new Set(mints)];
   const prices = {};
   const batchSize = apiKey ? 50 : 1;
   for (const group of chunk(unique, batchSize)) {
-    const data = await cgGet("/simple/token_price/solana", {
-      apiKey,
-      params: {
-        contract_addresses: group.join(","),
-        vs_currencies: "usd",
-        include_24hr_change: "true",
-        include_market_cap: "true",
-      },
-    });
-    Object.assign(prices, data);
+    try {
+      const data = await cgGet("/simple/token_price/solana", {
+        apiKey,
+        params: {
+          contract_addresses: group.join(","),
+          vs_currencies: "usd",
+          include_24hr_change: "true",
+          include_market_cap: "true",
+        },
+      });
+      Object.assign(prices, data);
+    } catch (e) {
+      prices.__partial = true;
+      prices.__error = e.message;
+      if (e instanceof RateLimitedError) break;
+    }
   }
   return prices;
 }
@@ -332,9 +344,22 @@ export async function loadWallet(address, { apiKey = "" } = {}) {
   }
 
   let prices = {};
+  let pricingNote = null;
   if (accounts.length) {
     try {
-      prices = await priceTokens(accounts.map((a) => a.mint), { apiKey });
+      // Price the largest balances first so the keyless rate-limit budget
+      // is spent on the holdings that matter most.
+      const byBalance = [...accounts].sort((a, b) => b.balance - a.balance);
+      prices = await priceTokens(byBalance.map((a) => a.mint), { apiKey });
+      if (prices.__partial) {
+        const pricedCount = accounts.filter((a) => prices[a.mint]?.usd != null).length;
+        if (pricedCount === 0) {
+          pricingError = pricingError || prices.__error;
+        } else {
+          pricingNote =
+            "CoinGecko rate limit reached — some tokens could not be priced this load. Wait a minute and reload for the rest.";
+        }
+      }
     } catch (e) {
       pricingError = pricingError || e.message;
     }
@@ -383,6 +408,7 @@ export async function loadWallet(address, { apiKey = "" } = {}) {
     totalUsd: solValueUsd + tokenValueUsd,
     unpricedCount: tokens.filter((t) => !t.priced).length,
     pricingError,
+    pricingNote,
   };
 }
 

@@ -34,7 +34,10 @@ builder's public address) so the page demonstrates itself immediately.
   portfolio value, SOL balance and value, SPL token list with balance, live
   price, 24h change and value, plus a plain-language summary (“This wallet
   is worth $X in total. Biggest 24h mover: …”). Tokens CoinGecko has no
-  price for are shown as “No price” — their value is never guessed.
+  price for are shown as “No price” — their value is never guessed. A
+  “Try a demo wallet” button loads a public whale wallet (BONK's largest
+  holder) for first-time visitors, and `?wallet=<address>` deep links are
+  supported.
 - **Discover** — trending tokens right now, and the smallest Solana-ecosystem
   tokens by fully diluted valuation (FDV), smallest first, limited to tokens
   traded in the last 24h so the list is small but alive. Each row links to
@@ -75,8 +78,10 @@ Free-tier facts verified live while building (Dec 11, 2026):
   per request** (error 10012). The app therefore prices one mint per call
   without a key and batches (50/call) with a key.
 - The keyless tier is rate-limited per IP (HTTP 429). The app spaces
-  keyless calls ~400ms apart and shows a clear “wait a minute and retry”
-  message on 429 instead of failing silently. (On a heavily shared egress
+  keyless calls ~400ms apart, prices the largest balances first, and is
+  fault-tolerant: if the budget runs out mid-load, prices already
+  collected are kept and the rest are flagged with a “wait a minute and
+  reload” note instead of losing every price. (On a heavily shared egress
   IP the budget can be exhausted by other traffic; a key removes this.)
 - The **onchain** endpoints (`/onchain/...`, the 51M+ token universe)
   return 401 without a key, so the app does not call them. Once the

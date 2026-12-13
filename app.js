@@ -12,6 +12,10 @@ import {
 } from "./data.js";
 
 const DEFAULT_ADDRESS = "Ef32KoJqTmJNpX81aWyRzEbtrCQy1HikAKTsPBeHy3B6";
+// Public demo wallet (BONK's largest holder) so a first-time visitor with
+// no address handy can still see the app work. Labelled as a demo wherever
+// it is offered; never the default.
+const DEMO_ADDRESS = "51yZyDSnec4xnUv7XLRVYcDyV4x3wUtzrDcRaYbmQU5j";
 const CONFIG = { apiKey: (window.LONGTAIL_CONFIG && window.LONGTAIL_CONFIG.apiKey) || "" };
 
 const $ = (id) => document.getElementById(id);
@@ -19,6 +23,7 @@ const els = {
   address: $("address-input"),
   loadBtn: $("load-btn"),
   myWalletBtn: $("my-wallet-btn"),
+  demoWalletBtn: $("demo-wallet-btn"),
   status: $("status"),
   summary: $("summary"),
   summaryCards: $("summary-cards"),
@@ -116,15 +121,22 @@ async function loadAddress(address) {
     const w = await loadWallet(address, { apiKey: CONFIG.apiKey });
     renderSummary(w);
     renderHoldings(w);
+    const demoPrefix =
+      address === DEMO_ADDRESS
+        ? "Demo wallet — BONK's largest holder (public on-chain data). "
+        : "";
     if (w.pricingError) {
-      showStatus(`Balances loaded, but CoinGecko pricing failed: ${w.pricingError} Balances are shown without prices.`, "error");
+      showStatus(`${demoPrefix}Balances loaded, but CoinGecko pricing failed: ${w.pricingError} Balances are shown without prices.`, "error");
+    } else if (w.pricingNote) {
+      showStatus(demoPrefix + w.pricingNote, "warn");
     } else if (w.unpricedCount > 0) {
       showStatus(
-        `Loaded ${w.tokens.length} token${w.tokens.length === 1 ? "" : "s"}. ${w.unpricedCount} token${w.unpricedCount === 1 ? " has" : "s have"} no CoinGecko price yet — shown as "No price", never guessed.`,
+        demoPrefix +
+          `Loaded ${w.tokens.length} token${w.tokens.length === 1 ? "" : "s"}. ${w.unpricedCount} token${w.unpricedCount === 1 ? " has" : "s have"} no CoinGecko price yet — shown as "No price", never guessed.`,
         "warn"
       );
     } else {
-      showStatus(`Loaded live data for ${shortMint(address)} — prices by CoinGecko, balances from Solana mainnet.`);
+      showStatus(demoPrefix + `Loaded live data for ${shortMint(address)} — prices by CoinGecko, balances from Solana mainnet.`);
     }
   } catch (e) {
     showStatus(`Could not load this wallet: ${e.message}`, "error");
@@ -193,9 +205,17 @@ els.myWalletBtn.addEventListener("click", () => {
   els.address.value = DEFAULT_ADDRESS;
   loadAddress(DEFAULT_ADDRESS);
 });
+els.demoWalletBtn.addEventListener("click", () => {
+  els.address.value = DEMO_ADDRESS;
+  loadAddress(DEMO_ADDRESS);
+});
 els.tabHoldings.addEventListener("click", () => showTab("holdings"));
 els.tabDiscover.addEventListener("click", () => showTab("discover"));
 
-// Load the default wallet on open so the page demonstrates itself immediately.
-els.address.value = DEFAULT_ADDRESS;
-loadAddress(DEFAULT_ADDRESS);
+// Load a ?wallet= deep link when present and valid, otherwise the default
+// wallet, so the page demonstrates itself immediately either way.
+const deepLink = new URLSearchParams(window.location.search).get("wallet");
+const initialAddress =
+  deepLink && isValidAddress(deepLink.trim()) ? deepLink.trim() : DEFAULT_ADDRESS;
+els.address.value = initialAddress;
+loadAddress(initialAddress);
