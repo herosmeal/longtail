@@ -3,12 +3,29 @@
 // No API key is required on the default path. No private keys, ever:
 // the app only reads public on-chain balances for a public wallet address.
 
-export const SOLANA_RPC_URL = "https://api.mainnet-beta.solana.com";
+// Public no-key Solana RPC endpoints, tried in order. The primary endpoint
+// blocks some cloud egress IPs (HTTP 403) and rate-limits shared IPs (429);
+// the fallback is a public no-key endpoint (verified Dec 12: returns 200
+// with a browser User-Agent from the same network). All are read-only and
+// keyless.
+export const SOLANA_RPC_URLS = [
+  "https://api.mainnet-beta.solana.com",
+  "https://solana-rpc.publicnode.com",
+];
 export const TOKEN_PROGRAM_ID = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
 export const TOKEN_2022_PROGRAM_ID = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
 export const WSOL_MINT = "So11111111111111111111111111111111111111112";
 export const CG_PUBLIC_BASE = "https://api.coingecko.com/api/v3";
 export const CG_PRO_BASE = "https://pro-api.coingecko.com/api/v3";
+
+// Node's fetch sends a bare "node" User-Agent, which the public Solana RPC
+// throttles (HTTP 429) on shared IPs while browser traffic passes (verified
+// Dec 12: same request with a browser UA returns 200). Browsers ignore a
+// fetch-supplied User-Agent (forbidden header), so this default only
+// affects Node-based tooling (tests, resolver); the deployed app's browser
+// behaviour is unchanged.
+const BROWSER_UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 
 export class RateLimitedError extends Error {
   constructor(message) {
@@ -38,7 +55,10 @@ export function cgHeaders(apiKey) {
 async function fetchJson(url, { headers, timeoutMs = 15000 } = {}) {
   let res;
   try {
-    res = await fetch(url, { headers, signal: AbortSignal.timeout(timeoutMs) });
+    res = await fetch(url, {
+      headers: { "User-Agent": BROWSER_UA, ...(headers || {}) },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
   } catch (e) {
     throw new ApiError(0, `Network error reaching ${new URL(url).host}: ${e.message}`);
   }
@@ -56,7 +76,11 @@ async function postJson(url, payload, { headers, timeoutMs = 15000 } = {}) {
   try {
     res = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json", ...(headers || {}) },
+      headers: {
+        "Content-Type": "application/json",
+        "User-Agent": BROWSER_UA,
+        ...(headers || {}),
+      },
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(timeoutMs),
     });
@@ -74,27 +98,32 @@ async function postJson(url, payload, { headers, timeoutMs = 15000 } = {}) {
 // ---------------------------------------------------------------------------
 
 export async function solanaRpc(method, params, timeoutMs = 15000) {
-  // Reads are idempotent, so a 429 / 5xx / network blip is retried.
-  // The public RPC is rate-limited per IP and can 429 in bursts on a
-  // shared network, so the backoff is deliberately patient.
-  const delays = [5000, 15000, 30000];
-  for (let attempt = 0; ; attempt++) {
-    try {
-      return await postJson(
-        SOLANA_RPC_URL,
-        { jsonrpc: "2.0", id: 1, method, params },
-        { timeoutMs }
-      );
-    } catch (e) {
-      const retryable =
-        e instanceof ApiError && (e.status === 429 || e.status >= 500 || e.status === 0);
-      if (retryable && attempt < delays.length) {
-        await new Promise((r) => setTimeout(r, delays[attempt]));
-        continue;
+  // Reads are idempotent, so a 429 / 5xx / network blip is retried briefly
+  // on one endpoint before failing over to the next — failover beats
+  // waiting out a long backoff on a blocked endpoint.
+  let lastError;
+  for (const rpcUrl of SOLANA_RPC_URLS) {
+    const delays = [3000, 8000];
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await postJson(
+          rpcUrl,
+          { jsonrpc: "2.0", id: 1, method, params },
+          { timeoutMs }
+        );
+      } catch (e) {
+        const retryable =
+          e instanceof ApiError && (e.status === 429 || e.status >= 500 || e.status === 0);
+        if (retryable && attempt < delays.length) {
+          await new Promise((r) => setTimeout(r, delays[attempt]));
+          continue;
+        }
+        lastError = e;
+        break;
       }
-      throw e;
     }
   }
+  throw lastError;
 }
 
 export async function getSolBalance(address) {

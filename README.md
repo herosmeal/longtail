@@ -12,6 +12,9 @@ phrase, and it never sends a transaction.
 Built Dec 11, 2026, inside the hackathon build window. No build step, no
 dependencies, no server code — a static page plus two ES modules.
 
+**Live demo:** https://herosmeal.github.io/longtail/ ·
+**Demo video (2:06):** https://youtu.be/uddraFjBtrI
+
 ## Run it
 
 ```bash
@@ -39,6 +42,16 @@ builder's public address) so the page demonstrates itself immediately.
 - **Honest states** — loading, empty wallet (“This wallet holds 0 SOL and
   no SPL tokens”), rate-limit and network errors are all shown in plain
   language with what to do next.
+
+## Screenshots
+
+![Paste any Solana wallet address](screenshot-app.png)
+
+![Demo wallet holdings, verified live on-chain](screenshot-holdings.png)
+
+![Discover — trending now](screenshot-trending.png)
+
+![The long tail — smallest Solana tokens by FDV](screenshot-smallcap.png)
 
 ## How CoinGecko API is used
 
@@ -80,8 +93,8 @@ CoinGecko”, with a link) and each Discover row links to its CoinGecko page.
 
 ## How Solana is used
 
-All balances come from Solana mainnet through the public JSON-RPC endpoint
-(`https://api.mainnet-beta.solana.com`, no key), read-only:
+All balances come from Solana mainnet through public JSON-RPC endpoints
+(no key), read-only:
 
 | Method | Used for |
 | --- | --- |
@@ -90,10 +103,11 @@ All balances come from Solana mainnet through the public JSON-RPC endpoint
 
 The app never connects a wallet, never asks for a signature, and never
 sends a transaction — it only reads public data for a public address. The
-public RPC is rate-limited per IP and can return 429 in bursts; reads are
-retried with backoff (5s / 15s / 30s). For heavier use, swap
-`SOLANA_RPC_URL` in `data.js` for a dedicated free-tier RPC endpoint
-(e.g. Helius).
+public RPC is rate-limited per IP, can return 429 in bursts, and blocks
+some cloud egress IPs (403); reads are retried briefly, then fail over to
+a second public no-key endpoint (`https://solana-rpc.publicnode.com`).
+Endpoints are listed in `SOLANA_RPC_URLS` in `data.js` — for heavier use,
+put a dedicated free-tier RPC endpoint (e.g. Helius) first.
 
 ## Configuration
 
@@ -137,10 +151,10 @@ the CoinGecko ones entirely.
 
 ## Submission checklist (for the parent)
 
-- [ ] Public GitHub repo (create from this folder; README + `.env.example` included, no keys in the repo)
-- [ ] Live demo link (deploy the static folder anywhere, or link the repo)
-- [ ] Demo video, max 3 minutes (YouTube / Loom / X, viewable by anyone with the link)
-- [ ] 2–4 screenshots or GIFs in the README (capture from the running app — not yet taken)
+- [x] Public GitHub repo — https://github.com/herosmeal/longtail (README + `.env.example` included, no keys in the repo)
+- [x] Live demo link — https://herosmeal.github.io/longtail/
+- [x] Demo video, 2:06 (YouTube, unlisted, viewable by anyone with the link) — https://youtu.be/uddraFjBtrI
+- [x] 4 screenshots in the README (see Screenshots above)
 - [ ] Team X username: **@HEROSMEAL**
 - [x] CoinGecko Analyst access form — submitted Dec 11; key arrived Dec 11, 19:36 to herosmeal@gmail.com, valid until Dec 31 (never committed to the repo)
 - [ ] Submit on Superteam Earn before **Dec 15, 23:59 UTC** (Beijing Dec 16, ~08:00); results Dec 22
